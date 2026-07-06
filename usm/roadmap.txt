@@ -21,6 +21,10 @@ Live simulation observability
     v3 closeout
         close-v3-milestone: |{"bg":"#FFFFFF"}
         verify-grafana-heartbeat-and-stale-alert: |{"bg":"#FFFFFF"}
+    Internal telemetry
+        internal-telemetry-store: |{"bg":"#FFF59D"}
+    Operator dashboard
+        live-ops-dashboard: |{"bg":"#FFF59D"}
 Trading stack v4
     Foundations
         trading-stack-schema: |{"bg":"#C5E1A5"}

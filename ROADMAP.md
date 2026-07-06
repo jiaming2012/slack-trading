@@ -28,11 +28,11 @@ Every OpenSpec change updates `usm/roadmap.txt` **in the same change set**:
 
 When flipping cards, also refresh the "Current state" section below and date-stamp it.
 
-## Current state (2026-07-05, post overnight autonomous run)
+## Current state (2026-07-06)
 
 - **Archived changes:** 17 — the overnight batch plus `repair-python-test-suite` (2026-07-05: 179-failure baseline retired, suite green 416/0, `task test:python` + `task test:demo-covered-call` added)
   - the entire overnight batch shipped, gate-verified, adversarially reviewed, and archived under `openspec/changes/archive/2026-07-05-*` (see `HANDOFF.md` for the full morning report and per-change ledger)
-- **In flight:** 0
+- **In flight:** 2 — `internal-telemetry-store` (implements ADR-0005: metrics → Postgres `telemetry` schema, Slack alerting, OTel removal; extraction-ready boundary per operator constraint) and `live-ops-dashboard` (the `/ops` operator screen on the ADR-0006 stack — templ/htmx/Alpine/Tailwind+daisyUI/Lightweight Charts; its `postgresReader` task is blocked on the telemetry store). Operator signed off on `internal-telemetry-store` 2026-07-06; `live-ops-dashboard` sign-off pending.
 - **Planned:** 18 cards — the 14 pre-run cards plus 4 follow-ups born from the overnight adversarial reviews: `widen-scan-results-columns` (3 scanner features computed but unpersisted — schema gap inherited from the architecture doc), `wire-anomaly-guard-feeds` (guards are tested components, live observation feeds unwired), `wire-companion-stops` (broker-held stop library tested vs MockBroker, fill-pipeline invocation deferred), `wire-risk-overlay-state` (risk-gate engine complete, portfolio-state mapping + Simulation enablement deferred)
 - **Operator decisions pending:** ADR-0004 EventStoreDB role (drafted, recommends Pattern B — Postgres primary), pushing `claude/overnight-20260704` (108 local commits), `migrate-live-account-type-data` (never autonomous)
 - **Next up:** the `wire-*` trio connecting the tested safety components to live data — `wire-anomaly-guard-feeds`, `wire-companion-stops`, `wire-risk-overlay-state` — which gate any future Paper/Margin trading.
