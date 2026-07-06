@@ -100,7 +100,7 @@ func Balance(w http.ResponseWriter, r *http.Request) {
 			trades, fetchErr := sheets.FetchTrades(ctx)
 			if fetchErr != nil {
 				errMsg := fmt.Sprintf("Failed to fetch coinbase btc price: %v", fetchErr)
-				log.Errorf(errMsg)
+				log.Errorf("%s", errMsg)
 				slack.SendResponse(errMsg, responseURL, true)
 				return
 			}
@@ -108,7 +108,7 @@ func Balance(w http.ResponseWriter, r *http.Request) {
 			btcPrice, fetchErr := coingecko.FetchCoinbaseBTCPrice()
 			if fetchErr != nil {
 				errMsg := fmt.Sprintf("Failed to fetch coinbase btc price: %v", fetchErr)
-				log.Errorf(errMsg)
+				log.Errorf("%s", errMsg)
 				slack.SendResponse(errMsg, responseURL, true)
 				return
 			}
@@ -116,7 +116,7 @@ func Balance(w http.ResponseWriter, r *http.Request) {
 			profit, getStatsErr := trades.GetTradeStats(models.Tick{Price: btcPrice})
 			if getStatsErr != nil {
 				errMsg := fmt.Sprintf("failed to get trade stats: %v", getStatsErr)
-				log.Errorf(errMsg)
+				log.Errorf("%s", errMsg)
 				slack.SendResponse(errMsg, responseURL, true)
 				return
 			}

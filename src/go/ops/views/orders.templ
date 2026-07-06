@@ -1,0 +1,26 @@
+package views
+
+// OrdersPanel: placed-vs-filled chart. The mount div is hx-preserve'd so a
+// fragment swap that only changes data keeps the Lightweight Charts instance
+// alive (the shell's mount hook diffs the JSON island and calls setData).
+templ OrdersPanel(d OrdersVM) {
+	<div class="flex flex-col gap-3 p-5">
+		<div class="flex items-center justify-between">
+			<h2 class="paneltitle">Orders placed vs filled</h2>
+			<div class="flex items-center gap-4 font-mono text-xs">
+				<span class="flex items-center gap-1.5">
+					<span class="legend-dot legend-placed"></span>
+					<span class="text-muted">placed</span>
+					<span class="text-heading font-semibold">{ d.PlacedTotal }</span>
+				</span>
+				<span class="flex items-center gap-1.5">
+					<span class="legend-dot legend-filled"></span>
+					<span class="text-muted">filled</span>
+					<span class="text-heading font-semibold">{ d.FilledTotal }</span>
+				</span>
+			</div>
+		</div>
+		<div id="orders-chart" class="h-[240px]" hx-preserve></div>
+		@templ.JSONScript("orders-chart-data", d.Chart)
+	</div>
+}

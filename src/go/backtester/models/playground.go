@@ -886,7 +886,7 @@ func (p *Playground) RejectOrder(order *OrderRecord, reason string, database IDa
 	}
 
 	err := func() error {
-		cause := fmt.Errorf(reason)
+		cause := fmt.Errorf("%s", reason)
 
 		for _, o := range order.Reconciles {
 			// TODO: this should use the saga pattern - maybe temporal - so that all orders that were reconciled

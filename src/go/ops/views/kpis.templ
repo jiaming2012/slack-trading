@@ -1,0 +1,17 @@
+package views
+
+// KPIRow renders the four KPI cards. Value colors carry the semantics: the
+// strategy-health card uses the worst-state rollup class computed in Go.
+templ KPIRow(d KPIRowVM) {
+	<div class="grid grid-cols-4 gap-4">
+		for _, c := range d.Cards {
+			<div class="kpicard">
+				<div class="metricname">{ c.Label }</div>
+				<div class={ "kpivalue", c.Class }>{ c.Value }</div>
+				if c.Sub != "" {
+					<div class="text-xs text-muted">{ c.Sub }</div>
+				}
+			</div>
+		}
+	</div>
+}

@@ -13,6 +13,8 @@ templ Layout() {
 			<script src="/ops/assets/js/htmx.min.js"></script>
 			<script src="/ops/assets/js/htmx-sse.min.js"></script>
 			<script src="/ops/assets/js/lightweight-charts.standalone.production.js"></script>
+			<!-- ops.js registers its alpine:init listener, so it must load before Alpine starts -->
+			<script src="/ops/assets/js/ops.js" defer></script>
 			<script src="/ops/assets/js/alpine.min.js" defer></script>
 		</head>
 		<body class="bg-base-100 text-base-content font-sans min-h-screen">

@@ -31,7 +31,7 @@ func Layout() templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\" data-theme=\"grodt\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Grodt / Live Ops</title><link rel=\"stylesheet\" href=\"/ops/assets/css/app.css\"><script src=\"/ops/assets/js/htmx.min.js\"></script><script src=\"/ops/assets/js/htmx-sse.min.js\"></script><script src=\"/ops/assets/js/lightweight-charts.standalone.production.js\"></script><script src=\"/ops/assets/js/alpine.min.js\" defer></script></head><body class=\"bg-base-100 text-base-content font-sans min-h-screen\"><main class=\"mx-auto max-w-[1480px] px-8 pt-7 pb-10 flex flex-col gap-4\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\" data-theme=\"grodt\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Grodt / Live Ops</title><link rel=\"stylesheet\" href=\"/ops/assets/css/app.css\"><script src=\"/ops/assets/js/htmx.min.js\"></script><script src=\"/ops/assets/js/htmx-sse.min.js\"></script><script src=\"/ops/assets/js/lightweight-charts.standalone.production.js\"></script><!-- ops.js registers its alpine:init listener, so it must load before Alpine starts --><script src=\"/ops/assets/js/ops.js\" defer></script><script src=\"/ops/assets/js/alpine.min.js\" defer></script></head><body class=\"bg-base-100 text-base-content font-sans min-h-screen\"><main class=\"mx-auto max-w-[1480px] px-8 pt-7 pb-10 flex flex-col gap-4\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

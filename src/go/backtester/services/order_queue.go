@@ -382,7 +382,7 @@ func fillPendingOrder(playground *backtester_models.Playground, order *backteste
 			}
 
 			for i := 0; i < len(dbCommits); i++ {
-				log.Warnf(messages[i])
+				log.Warnf("%s", messages[i])
 
 				if err := dbCommits[i](); err != nil {
 					return fmt.Errorf("handleLiveOrders: failed to db commit: %v", err)

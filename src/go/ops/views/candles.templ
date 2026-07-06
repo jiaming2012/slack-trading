@@ -1,0 +1,35 @@
+package views
+
+// CandlesPanel: candles-processed table with server-rendered SVG sparklines
+// (points precomputed in Go — no client-side chart per row).
+templ CandlesPanel(d CandlesVM) {
+	<div class="flex flex-col gap-3 p-5">
+		<h2 class="paneltitle">Candles processed</h2>
+		<table class="tbl w-full">
+			<thead>
+				<tr>
+					<th>Symbol</th>
+					<th>Period</th>
+					<th></th>
+					<th class="num">/min</th>
+					<th class="num">Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, r := range d.Rows {
+					<tr>
+						<td class="font-mono">{ r.Symbol }</td>
+						<td class="font-mono text-muted">{ r.Period }</td>
+						<td>
+							<svg class="spark" viewBox="0 0 120 28" width="120" height="28" preserveAspectRatio="none" aria-hidden="true">
+								<polyline points={ r.Points } fill="none" stroke-width="1.5"></polyline>
+							</svg>
+						</td>
+						<td class="num text-muted">{ r.PerMin }</td>
+						<td class="num">{ r.Total }</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}

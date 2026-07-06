@@ -1,0 +1,108 @@
+package views
+
+// FleetPanel is the strategies panel content: header (title, showing-of, sort
+// control), the filter chip block, and the dense fleet table. Server-rendered
+// active states come from the request scope; the Alpine object-syntax class
+// bindings give instant feedback between click and fragment swap.
+templ FleetPanel(d FleetVM) {
+	<div class="flex flex-col gap-4 p-5">
+		<div class="flex items-center justify-between">
+			<div class="flex items-baseline gap-3">
+				<h2 class="paneltitle">Strategies</h2>
+				<span class="font-mono text-xs text-dim">{ d.ShowingOf }</span>
+			</div>
+			<div class="seg">
+				for _, s := range sortOptions {
+					<button
+						type="button"
+						class={ "segbtn", templ.KV("on", s.Key == d.Sort) }
+						x-bind:class={ "{ on: sort === '" + s.Key + "' }" }
+						@click={ "setSort('" + s.Key + "')" }
+					>{ s.Label }</button>
+				}
+			</div>
+		</div>
+		@FilterChips(d)
+		<table class="tbl fleettbl w-full">
+			<thead>
+				<tr>
+					<th class="w-6"></th>
+					<th>Strategy</th>
+					<th>Client</th>
+					<th>Symbols</th>
+					<th class="num">Heartbeat</th>
+					<th class="num">Candles/min</th>
+					<th class="num">Open</th>
+					<th class="num">Filled</th>
+					<th class="num">Signals</th>
+					<th class="num">Rejects</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, r := range d.Rows {
+					<tr
+						class={ templ.KV("selrow", r.Selected) }
+						x-bind:class={ "{ selrow: selStrategies.includes('" + r.ClientID + "') }" }
+						@click={ "toggleStrategy('" + r.ClientID + "')" }
+					>
+						<td><span class={ r.DotClass }></span></td>
+						<td>
+							<div class="text-[13px]">{ r.Strategy }</div>
+							<div class="font-mono text-[11px] text-dim">{ r.Type }</div>
+						</td>
+						<td class="font-mono text-muted">{ r.ClientID }</td>
+						<td>
+							<div class="flex flex-wrap gap-1">
+								for _, sym := range r.Symbols {
+									<span class="symchip">{ sym }</span>
+								}
+							</div>
+						</td>
+						<td class={ "num", r.HbClass }>{ r.Heartbeat }</td>
+						<td class="num text-muted">{ r.CandlesPerMin }</td>
+						<td class="num">{ r.Open }</td>
+						<td class="num text-success">{ r.Filled }</td>
+						<td class="num text-info">{ r.Signals }</td>
+						<td class="num"><span class={ "rejpill", templ.KV("hot", r.RejectsHot) }>{ r.Rejects }</span></td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}
+
+// FilterChips: the Symbols and Strategies toggle-chip rows plus the clear
+// control (visible only while a filter is active).
+templ FilterChips(d FleetVM) {
+	<div class="flex flex-col gap-2">
+		<div class="flex items-start gap-2">
+			<span class="metricname w-[74px] shrink-0 pt-1">Symbols</span>
+			<div class="flex flex-wrap gap-1.5">
+				for _, c := range d.Symbols {
+					<button
+						type="button"
+						x-bind:class={ "{ on: selSymbols.includes('" + c.Value + "') }" }
+						@click={ "toggleSymbol('" + c.Value + "')" }
+						class={ "fchip", templ.KV("on", c.On) }
+					>{ c.Value }</button>
+				}
+			</div>
+		</div>
+		<div class="flex items-start gap-2">
+			<span class="metricname w-[74px] shrink-0 pt-1">Strategies</span>
+			<div class="flex flex-wrap gap-1.5">
+				for _, c := range d.Strategies {
+					<button
+						type="button"
+						x-bind:class={ "{ on: selStrategies.includes('" + c.Value + "') }" }
+						@click={ "toggleStrategy('" + c.Value + "')" }
+						class={ "fchip", templ.KV("on", c.On) }
+					>{ c.Value }</button>
+				}
+				if d.Active {
+					<button type="button" class="clearbtn" @click="clearFilters()">&times; clear</button>
+				}
+			</div>
+		</div>
+	</div>
+}

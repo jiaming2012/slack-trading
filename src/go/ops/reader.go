@@ -10,7 +10,9 @@ import (
 // for dev and handler tests) and postgresReader (the telemetry store).
 // Nothing in this package may query telemetry.* tables directly.
 type TelemetryReader interface {
-	Fleet(ctx context.Context) (FleetSnapshot, error)
+	// Fleet returns the unfiltered fleet with window-scoped Signals/Rejects
+	// columns; filtering and sorting stay server-side in scope.FilterRows.
+	Fleet(ctx context.Context, scope Scope) (FleetSnapshot, error)
 	OrderSeries(ctx context.Context, scope Scope) (OrderSeries, error)
 	SignalCounts(ctx context.Context, scope Scope) ([]SignalCount, error)
 	CandleStats(ctx context.Context, scope Scope) ([]CandleStat, error)

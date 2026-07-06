@@ -71,7 +71,7 @@ func publishWithFlags(publisherName string, topic models.EventName, event interf
 			logMessage = fmt.Sprintf("[%v] Published to topic %s. No request id was set.", publisherName, topic)
 		}
 
-		log.Debugf(logMessage)
+		log.Debugf("%s", logMessage)
 	}
 
 	bus.Publish(string(topic), event)

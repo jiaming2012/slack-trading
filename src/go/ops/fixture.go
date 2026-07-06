@@ -48,9 +48,15 @@ var fixtureFleet = []StrategyRow{
 // fixtureDay anchors all fixture timestamps (a Monday, market open 09:30).
 var fixtureDay = time.Date(2026, 7, 6, 9, 30, 0, 0, time.UTC)
 
-func (fixtureReader) Fleet(context.Context) (FleetSnapshot, error) {
+func (fixtureReader) Fleet(_ context.Context, scope Scope) (FleetSnapshot, error) {
 	rows := make([]StrategyRow, len(fixtureFleet))
 	copy(rows, fixtureFleet)
+	for i := range rows {
+		rows[i].Signals = scaleInt(rows[i].Signals, scope.WindowKey)
+		if rows[i].Rejects > 0 {
+			rows[i].Rejects = scaleInt(rows[i].Rejects, scope.WindowKey)
+		}
+	}
 	return FleetSnapshot{Rows: rows}, nil
 }
 

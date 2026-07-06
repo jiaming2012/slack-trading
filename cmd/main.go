@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path"
 	"path/filepath"
+	"sort"
 	"sync"
 	"syscall"
 	"time"
@@ -36,6 +37,7 @@ import (
 	"github.com/jiaming2012/slack-trading/src/go/dbutils"
 	"github.com/jiaming2012/slack-trading/src/go/marketdata"
 	"github.com/jiaming2012/slack-trading/src/go/models"
+	"github.com/jiaming2012/slack-trading/src/go/ops"
 	"github.com/jiaming2012/slack-trading/src/go/pubsub"
 	"github.com/jiaming2012/slack-trading/src/go/sheets"
 	"github.com/jiaming2012/slack-trading/src/go/telemetry"
@@ -144,6 +146,52 @@ func getTradierBrokers() (map[backtester_models.CreateAccountRequestSource]backt
 	}
 
 	return brokers, nil
+}
+
+// opsOrderEvents adapts the trading database to the dashboard's
+// OrderEventSource: telemetry stores counters, order detail lives here.
+type opsOrderEvents struct {
+	db backtester_models.IDatabaseService
+}
+
+func (a *opsOrderEvents) RecentOrderEvents(_ context.Context, clientIDs []string, limit int) ([]ops.OrderEvent, error) {
+	var out []ops.OrderEvent
+	for _, clientID := range clientIDs {
+		orders, err := a.db.GetOrdersByClientId(clientID)
+		if err != nil {
+			return nil, fmt.Errorf("ops order events for %s: %w", clientID, err)
+		}
+		for _, o := range orders {
+			if o == nil {
+				continue
+			}
+			event := "order_placed"
+			switch o.Status {
+			case backtester_models.OrderRecordStatusFilled:
+				event = "order_filled"
+			case backtester_models.OrderRecordStatusRejected:
+				event = "order_rejected"
+			}
+			price := o.RequestedPrice
+			if o.Price != nil {
+				price = *o.Price
+			}
+			out = append(out, ops.OrderEvent{
+				Time:       o.Timestamp,
+				Event:      event,
+				Instrument: o.Symbol,
+				Side:       string(o.Side),
+				Qty:        o.AbsoluteQuantity,
+				Price:      price,
+				ClientID:   clientID,
+			})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Time.After(out[j].Time) })
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
 }
 
 var db *gorm.DB
@@ -361,6 +409,10 @@ func main() {
 		router.HandleFunc("/telemetry/v1/metrics", telemetryModule.IngestHandler())
 	}
 
+	// Live Ops dashboard assets (ADR-0006); page routes mount after the
+	// database service exists (order-events adapter needs it).
+	router.PathPrefix("/ops/assets/").Handler(ops.AssetsHandler())
+
 	liveOrdersUpdateQueue := models.NewFIFOQueue[*backtester_models.TradierOrderUpdateEvent]("liveOrdersUpdateQueue", 999)
 
 	// Register pprof handlers
@@ -426,6 +478,25 @@ func main() {
 
 	// Setup database service
 	dbService := data.NewDatabaseService(db, polygonClient, polygonOptionsClient)
+
+	// Live Ops dashboard (ADR-0006): server-rendered views over the
+	// telemetry store. OPS_READER=fixture opts into deterministic demo data
+	// (UI development) — never a silent fallback, so the operator can trust
+	// what the dashboard shows.
+	var opsPulse *telemetry.Pulse
+	if telemetryModule != nil {
+		opsPulse = telemetryModule.Pulse
+	}
+	switch {
+	case os.Getenv("OPS_READER") == "fixture":
+		log.Warn("ops: serving FIXTURE data on /ops (OPS_READER=fixture)")
+		ops.SetupHandler(router.PathPrefix("/ops").Subrouter(), ops.NewFixtureReader(), opsPulse)
+	case telemetryModule != nil:
+		opsReader := ops.NewPostgresReader(telemetryModule.Store, &opsOrderEvents{db: dbService}, time.Now())
+		ops.SetupHandler(router.PathPrefix("/ops").Subrouter(), opsReader, opsPulse)
+	default:
+		log.Error("ops: telemetry unavailable and OPS_READER!=fixture — /ops not mounted")
+	}
 
 	// Setup brokers
 	brokerMap, err := getTradierBrokers()

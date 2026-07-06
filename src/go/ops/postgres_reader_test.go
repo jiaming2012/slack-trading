@@ -97,7 +97,7 @@ func TestPostgresReaderAssemblesFleet(t *testing.T) {
 	store := setupSeededStore(t)
 	reader := NewPostgresReader(store, nil, time.Now().Add(-time.Hour))
 
-	snap, err := reader.Fleet(context.Background())
+	snap, err := reader.Fleet(context.Background(), ParseScope(mustQuery("window=1h")))
 	require.NoError(t, err)
 	require.Len(t, snap.Rows, 2, "only python-client heartbeats become fleet rows")
 

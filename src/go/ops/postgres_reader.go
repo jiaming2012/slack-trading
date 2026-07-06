@@ -47,8 +47,8 @@ func todayWindow() time.Duration {
 	return windowDuration(Scope{WindowKey: "today"})
 }
 
-func (r *postgresReader) Fleet(ctx context.Context) (FleetSnapshot, error) {
-	return r.fleet(ctx, Scope{WindowKey: "1h"})
+func (r *postgresReader) Fleet(ctx context.Context, scope Scope) (FleetSnapshot, error) {
+	return r.fleet(ctx, scope)
 }
 
 // fleet assembles the strategy rows. Known gap (documented in tasks.md):
@@ -210,7 +210,19 @@ func (r *postgresReader) RecentOrderEvents(ctx context.Context, scope Scope, lim
 	if r.events == nil {
 		return nil, nil
 	}
-	return r.events.RecentOrderEvents(ctx, r.clientsInScope(ctx, scope), limit)
+	clients := r.clientsInScope(ctx, scope)
+	if len(clients) == 0 {
+		// Unscoped: enumerate the whole fleet — the adapter needs concrete
+		// client IDs to query by.
+		snap, err := r.fleet(ctx, scope)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range snap.Rows {
+			clients = append(clients, row.ClientID)
+		}
+	}
+	return r.events.RecentOrderEvents(ctx, clients, limit)
 }
 
 func (r *postgresReader) Infra(ctx context.Context) (InfraStatus, error) {

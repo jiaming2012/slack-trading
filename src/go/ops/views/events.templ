@@ -1,0 +1,38 @@
+package views
+
+// EventsPanel: recent order events feed — event badges tinted by kind, side
+// colored by direction, qty/price right-aligned mono, client id dim.
+templ EventsPanel(d EventsVM) {
+	<div class="flex flex-col gap-3 p-5">
+		<h2 class="paneltitle">Recent order events</h2>
+		<table class="tbl w-full">
+			<thead>
+				<tr>
+					<th>Time</th>
+					<th>Event</th>
+					<th>Instrument</th>
+					<th>Side</th>
+					<th class="num">Qty</th>
+					<th class="num">Price</th>
+					<th>Client</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, r := range d.Rows {
+					<tr>
+						<td class="font-mono text-muted">{ r.Time }</td>
+						<td><span class={ "ev", r.BadgeClass }>{ r.Badge }</span></td>
+						<td class="font-mono">{ r.Instrument }</td>
+						<td class={ "font-mono", r.SideClass }>{ r.Side }</td>
+						<td class="num">{ r.Qty }</td>
+						<td class="num">{ r.Price }</td>
+						<td class="font-mono text-dim">{ r.ClientID }</td>
+					</tr>
+				}
+				if len(d.Rows) == 0 {
+					<tr><td colspan="7" class="font-mono text-xs text-dim">no order events in scope</td></tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}

@@ -1,0 +1,124 @@
+package views
+
+// Page is the full-screen render. Each panel wrapper owns its htmx wiring:
+// scope changes fire "ops-refresh" from the Alpine state component, SSE topic
+// events re-fetch push-driven panels, and the fleet table keeps a 60s
+// keep-alive poll as the degradation path when SSE is down.
+templ Page(d PageData) {
+	@Layout() {
+		<div class="flex flex-col gap-4" x-data="ops" hx-ext="sse" sse-connect="/ops/events">
+			@templ.JSONScript("ops-initial", d.Initial)
+			<form id="scope-form" class="hidden" aria-hidden="true">
+				<input type="hidden" name="symbols" value={ d.SymbolsCSV } x-bind:value="selSymbols.join(',')"/>
+				<input type="hidden" name="strategies" value={ d.StrategiesCSV } x-bind:value="selStrategies.join(',')"/>
+				<input type="hidden" name="window" value={ d.Window } x-bind:value="window"/>
+				<input type="hidden" name="sort" value={ d.Sort } x-bind:value="sort"/>
+			</form>
+			@TopBar(d.Window)
+			@InfraStrip(d.Infra)
+			<section
+				id="panel-kpis"
+				hx-get="/ops/fragments/kpis"
+				hx-include="#scope-form"
+				hx-trigger="ops-refresh from:body, sse:fleet, sse:orders, sse:signals"
+			>
+				@KPIRow(d.KPIs)
+			</section>
+			<section
+				id="panel-fleet"
+				class="panel"
+				hx-get="/ops/fragments/fleet"
+				hx-include="#scope-form"
+				hx-trigger="ops-refresh from:body, sse:fleet, every 60s"
+			>
+				@FleetPanel(d.Fleet)
+			</section>
+			<div class="grid grid-cols-[2fr_1fr] gap-4 items-stretch">
+				<section
+					id="panel-orders"
+					class="panel"
+					hx-get="/ops/fragments/orders-chart"
+					hx-include="#scope-form"
+					hx-trigger="ops-refresh from:body, sse:orders"
+				>
+					@OrdersPanel(d.Orders)
+				</section>
+				<section
+					id="panel-signals"
+					hx-get="/ops/fragments/signals"
+					hx-include="#scope-form"
+					hx-trigger="ops-refresh from:body, sse:signals"
+				>
+					@SignalsPanel(d.Signals)
+				</section>
+			</div>
+			<div class="grid grid-cols-2 gap-4 items-stretch">
+				<section
+					id="panel-candles"
+					class="panel"
+					hx-get="/ops/fragments/candles"
+					hx-include="#scope-form"
+					hx-trigger="ops-refresh from:body, sse:candles"
+				>
+					@CandlesPanel(d.Candles)
+				</section>
+				<section
+					id="panel-events"
+					class="panel"
+					hx-get="/ops/fragments/events"
+					hx-include="#scope-form"
+					hx-trigger="ops-refresh from:body, sse:orders"
+				>
+					@EventsPanel(d.Events)
+				</section>
+			</div>
+		</div>
+	}
+}
+
+// TopBar: wordmark + LIVE pill left; clock, staleness indicator, and the
+// global window segmented control right. The window control lives in the
+// shell (not a fragment), so its active state is Alpine-bound.
+templ TopBar(window string) {
+	<header class="flex items-center justify-between border-b border-edge-soft pb-4">
+		<div class="flex items-center gap-3">
+			<span class="text-[15px] font-semibold tracking-wide">GRODT <span class="text-dim">/</span> LIVE OPS</span>
+			<span class="livepill"><span class="dot ok dot-ok"></span>LIVE</span>
+		</div>
+		<div class="flex items-center gap-4">
+			<span class="font-mono text-xs text-muted" x-text="clock"></span>
+			<span class="font-mono text-[11px] text-dim" x-text="'refreshed ' + ago + 's ago'">refreshed 0s ago</span>
+			<div class="seg">
+				for _, w := range windowOptions {
+					<button
+						type="button"
+						class={ "segbtn", templ.KV("on", w == window) }
+						x-bind:class={ "{ on: window === '" + w + "' }" }
+						@click={ "setWindow('" + w + "')" }
+					>{ w }</button>
+				}
+			</div>
+		</div>
+	</header>
+}
+
+// InfraStrip: shared infrastructure, deliberately separate from per-strategy
+// data — server uptime, datasource last tick, total ingest throughput.
+templ InfraStrip(v InfraVM) {
+	<div class="panel flex items-center px-5 py-3">
+		<div class="flex items-center gap-2.5 pr-6">
+			<span class="dot ok dot-ok"></span>
+			<span class="metricname">go server</span>
+			<span class="font-mono text-xs text-heading">up { v.Uptime }</span>
+		</div>
+		<div class="flex items-center gap-2.5 border-l border-edge px-6">
+			<span class="dot ok dot-ok"></span>
+			<span class="metricname">market data &middot; { v.Datasource }</span>
+			<span class="font-mono text-xs text-heading">last tick { v.DatasourceAge }</span>
+		</div>
+		<div class="flex items-center gap-2.5 border-l border-edge pl-6">
+			<span class="metricname">ingest</span>
+			<span class="font-mono text-xs text-heading">{ v.IngestPerMin } candles/min</span>
+		</div>
+	</div>
+}

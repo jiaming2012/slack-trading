@@ -109,6 +109,249 @@
   src: url("/ops/assets/fonts/ibm-plex-mono-latin-600.woff2") format("woff2");
 }
 
+/* --- Handoff component classes ------------------------------------------
+ * The design handoff names these (.seg, .fchip, .symchip, ...) and they are
+ * reused across panels, so they live here rather than as repeated Tailwind
+ * utility strings. Values come straight from the handoff tokens. */
+
+.panel {
+  background: #111623;
+  border: 1px solid var(--color-edge);
+  border-radius: 10px;
+}
+.kpicard {
+  background: #111623;
+  border: 1px solid var(--color-edge);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.paneltitle {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-heading);
+}
+.metricname {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-dim);
+}
+.kpivalue {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.bigstat {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* Segmented control (window + sort selectors) */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  background: #0d121c;
+  border: 1px solid var(--color-edge);
+  border-radius: 8px;
+  padding: 3px;
+}
+.segbtn {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-dim);
+  cursor: pointer;
+}
+.segbtn.on {
+  background: var(--color-edge-chip);
+  color: var(--color-heading);
+}
+
+/* Filter chips */
+.fchip {
+  background: #0d121c;
+  border: 1px solid var(--color-edge);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.fchip:hover {
+  border-color: #2a3550;
+  color: var(--color-heading);
+}
+.fchip.on {
+  background: oklch(0.75 0.11 245 / 0.14);
+  border-color: oklch(0.75 0.11 245 / 0.5);
+  color: oklch(0.8 0.11 245);
+}
+.clearbtn {
+  background: transparent;
+  border: 0;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-dim);
+  cursor: pointer;
+}
+.clearbtn:hover {
+  color: oklch(0.7 0.19 25);
+}
+
+/* Tables */
+.tbl {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tbl th {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-dim);
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-edge);
+}
+.tbl td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.tbl .num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.fleettbl tbody tr {
+  cursor: pointer;
+}
+.fleettbl tbody tr:hover {
+  background: #151d2e;
+}
+.fleettbl tbody tr.selrow {
+  background: oklch(0.75 0.11 245 / 0.1);
+}
+
+/* Pills, badges, dots */
+.symchip {
+  display: inline-block;
+  background: var(--color-edge-chip);
+  color: #9ba7bd;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 1px 7px;
+}
+.rejpill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-family: var(--font-mono);
+  color: var(--color-dim);
+}
+.rejpill.hot {
+  background: oklch(0.7 0.19 25 / 0.16);
+  color: oklch(0.7 0.19 25);
+}
+.livepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: oklch(0.82 0.17 155 / 0.12);
+  color: oklch(0.82 0.17 155);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.ev {
+  display: inline-block;
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.ev-filled {
+  background: oklch(0.82 0.17 155 / 0.14);
+  color: oklch(0.82 0.17 155);
+}
+.ev-placed {
+  background: oklch(0.75 0.11 245 / 0.14);
+  color: oklch(0.75 0.11 245);
+}
+.ev-rejected {
+  background: oklch(0.7 0.19 25 / 0.14);
+  color: oklch(0.7 0.19 25);
+}
+.sideup {
+  color: oklch(0.82 0.17 155);
+}
+.sidedown {
+  color: oklch(0.7 0.19 25);
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.dot.ok {
+  background: oklch(0.82 0.17 155);
+}
+.dot.warn {
+  background: oklch(0.83 0.14 80);
+}
+.dot.down {
+  background: oklch(0.7 0.19 25);
+}
+
+/* Chart legend + signal bars + sparklines */
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.legend-placed {
+  background: oklch(0.78 0.11 245);
+}
+.legend-filled {
+  background: oklch(0.82 0.17 155);
+}
+.bar-covered_call {
+  background: oklch(0.82 0.17 155);
+}
+.bar-mean_reversion {
+  background: oklch(0.75 0.11 245);
+}
+.bar-momentum {
+  background: oklch(0.72 0.13 200);
+}
+.bar-pairs_trade {
+  background: oklch(0.83 0.14 80);
+}
+.bar-other {
+  background: var(--color-dim);
+}
+.spark polyline {
+  stroke: oklch(0.72 0.13 200);
+}
+
 /* Status dot animations (handoff: healthy pulse 2.4s, down blink 1s).
  * Gated on prefers-reduced-motion per spec. */
 @media (prefers-reduced-motion: no-preference) {
