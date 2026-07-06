@@ -8,10 +8,10 @@
 
 ## 2. Reader seam
 
-- [ ] 2.1 Define `TelemetryReader` interface + panel-shaped DTOs (fleet snapshot, order series, signal counts, candle stats, recent order events, infra status) in `src/go/ops/`
-- [ ] 2.2 Implement `fixtureReader` with deterministic data mirroring the design prototype's mocks (including per-window scaling)
+- [x] 2.1 Define `TelemetryReader` interface + panel-shaped DTOs (fleet snapshot, order series, signal counts, candle stats, recent order events, infra status) in `src/go/ops/`
+- [x] 2.2 Implement `fixtureReader` with deterministic data mirroring the design prototype's mocks (including per-window scaling)
 - [ ] 2.3 Wire reader selection in `cmd/main.go` (fixture until the telemetry store lands); mount `opsapi.SetupHandler(router.PathPrefix("/ops").Subrouter(), reader)`
-- [ ] 2.4 `telemetry.Pulse` deep module: `Subscribe(ctx) <-chan PulseEvent` with the flush-before-delivery invariant; registry write-hook classification (orders/heartbeats/signals/candles), debounced immediate flush single-flighted with the periodic flusher, fan-out with drop-don't-block; unit tests through `Subscribe` only (fake flusher + fake clock: coalescing, ordering, slow-subscriber)
+- [x] 2.4 `telemetry.Pulse` deep module: `Subscribe(ctx) <-chan PulseEvent` with the flush-before-delivery invariant; registry write-hook classification (orders/heartbeats/signals/candles), debounced immediate flush single-flighted with the periodic flusher, fan-out with drop-don't-block; unit tests through `Subscribe` only (fake flusher + fake clock: coalescing, ordering, slow-subscriber)
 
 ## 3. Views and handlers
 

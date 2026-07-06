@@ -58,6 +58,20 @@ type Registry struct {
 	maxSeries  int
 	dropped    int64
 	now        func() time.Time
+	hook       func(name string) // write hook (Pulse); called outside the lock
+}
+
+// SetWriteHook registers a callback invoked after every write with the
+// metric name (heartbeats use the pseudo-name "heartbeat"). Set once at
+// wiring time, before concurrent recording starts.
+func (r *Registry) SetWriteHook(hook func(name string)) {
+	r.hook = hook
+}
+
+func (r *Registry) fireHook(name string) {
+	if r.hook != nil {
+		r.hook(name)
+	}
 }
 
 func NewRegistry() *Registry {
@@ -104,15 +118,17 @@ func copyAttrs(attrs Attrs) Attrs {
 // AddCounter accumulates a counter delta.
 func (r *Registry) AddCounter(name string, attrs Attrs, delta float64) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	r.upsertLocked(r.counters, name, attrs, delta, true)
+	r.mu.Unlock()
+	r.fireHook(name)
 }
 
 // SetGauge records the latest value of a gauge.
 func (r *Registry) SetGauge(name string, attrs Attrs, value float64) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	r.upsertLocked(r.gauges, name, attrs, value, false)
+	r.mu.Unlock()
+	r.fireHook(name)
 }
 
 // RecordHeartbeat updates the last-seen time for a heartbeat source.
@@ -124,15 +140,17 @@ func (r *Registry) RecordHeartbeat(source, clientID, strategy string) {
 // means "now"). Later timestamps win.
 func (r *Registry) RecordHeartbeatAt(source, clientID, strategy string, at time.Time) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	if at.IsZero() {
 		at = r.now()
 	}
 	key := source + "|" + clientID + "|" + strategy
 	if existing, ok := r.heartbeats[key]; ok && existing.LastSeen.After(at) {
+		r.mu.Unlock()
 		return
 	}
 	r.heartbeats[key] = HeartbeatRow{Source: source, ClientID: clientID, Strategy: strategy, LastSeen: at}
+	r.mu.Unlock()
+	r.fireHook("heartbeat")
 }
 
 func (r *Registry) upsertLocked(m map[string]*seriesEntry, name string, attrs Attrs, v float64, accumulate bool) {

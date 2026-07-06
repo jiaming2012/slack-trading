@@ -12,6 +12,7 @@ import (
 type Module struct {
 	Reg     *Registry
 	Store   *Store
+	Pulse   *Pulse
 	flusher *Flusher
 }
 
@@ -26,13 +27,18 @@ func Init(ctx context.Context, dsn string) (*Module, error) {
 	}
 	reg := NewRegistry()
 	Bind(reg)
-	return &Module{Reg: reg, Store: store, flusher: NewFlusher(reg, store)}, nil
+	flusher := NewFlusher(reg, store)
+	pulse := NewPulse(flusher)
+	reg.SetWriteHook(pulse.Observe)
+	return &Module{Reg: reg, Store: store, Pulse: pulse, flusher: flusher}, nil
 }
 
-// Start launches the flush and prune loops. They stop when ctx is cancelled.
+// Start launches the flush, prune, and pulse loops. They stop when ctx is
+// cancelled.
 func (m *Module) Start(ctx context.Context) {
 	go m.flusher.Run(ctx)
 	go RunPrune(ctx, m.Reg, m.Store)
+	go m.Pulse.Run(ctx)
 }
 
 // Close releases the store's connection pool.
