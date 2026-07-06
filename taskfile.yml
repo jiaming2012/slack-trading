@@ -200,6 +200,69 @@ tasks:
         echo "lint:package-names PASSED — no stale references to eventservices, eventconsumers, eventproducers, eventpubsub, or backtester-api found."
     dir: "{{.ROOT_DIR}}"
 
+  toolchain:frontend:
+    desc: 'Fetch the pinned Tailwind standalone CLI into ./bin (gitignored). templ needs no install — gen:templ runs it via go run. Safe to re-run.'
+    cmds:
+      - |
+        set -eu
+        mkdir -p bin
+        if [ -x bin/tailwindcss ] && bin/tailwindcss --help 2>/dev/null | head -1 | grep -q "v4.3.2"; then
+          echo "tailwindcss v4.3.2 already present"
+          exit 0
+        fi
+        case "$(uname -s)-$(uname -m)" in
+          Darwin-x86_64) SUFFIX=macos-x64 ;;
+          Darwin-arm64)  SUFFIX=macos-arm64 ;;
+          Linux-x86_64)  SUFFIX=linux-x64 ;;
+          Linux-aarch64) SUFFIX=linux-arm64 ;;
+          *) echo "unsupported platform" >&2; exit 1 ;;
+        esac
+        curl -sfLo bin/tailwindcss "https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.2/tailwindcss-$SUFFIX"
+        chmod +x bin/tailwindcss
+        bin/tailwindcss --help | head -1
+    dir: "{{.ROOT_DIR}}"
+
+  gen:templ:
+    desc: 'Regenerate Go code from .templ views (pinned templ, via go run — no install needed). Generated *_templ.go files are committed, like the protobuf stubs.'
+    cmds:
+      - 'go run github.com/a-h/templ/cmd/templ@v0.3.1020 generate -path src/go/ops/views'
+    dir: "{{.ROOT_DIR}}"
+
+  test:templ-diff:
+    desc: 'Staleness guard (model-diff pattern): regenerate templ output and fail if the committed *_templ.go files differ.'
+    cmds:
+      - 'task gen:templ'
+      - 'git diff --exit-code -- "src/go/ops/views/*_templ.go" || { echo "test:templ-diff FAILED — committed templ output is stale; run task gen:templ and commit." >&2; exit 1; }'
+      - 'echo "test:templ-diff PASSED — committed templ output matches the sources."'
+    dir: "{{.ROOT_DIR}}"
+
+  build:css:
+    desc: 'Build the Live Ops dashboard stylesheet (Tailwind standalone + daisyUI, no Node) into the embedded assets.'
+    deps: [toolchain:frontend]
+    cmds:
+      - 'bin/tailwindcss -i src/go/ops/styles/app.css -o src/go/ops/assets/css/app.css --minify'
+    dir: "{{.ROOT_DIR}}"
+
+  dev:ops:
+    desc: 'Dashboard dev loop: templ watch + tailwind watch + dev server. Ctrl-C stops all three.'
+    deps: [toolchain:frontend]
+    cmds:
+      - |
+        trap 'kill 0' EXIT INT TERM
+        go run github.com/a-h/templ/cmd/templ@v0.3.1020 generate -path src/go/ops/views -watch &
+        bin/tailwindcss -i src/go/ops/styles/app.css -o src/go/ops/assets/css/app.css --watch &
+        task app:dev
+    dir: "{{.ROOT_DIR}}"
+
+  test:ops:
+    desc: 'Run the Live Ops dashboard suite (handlers over the fixture reader + scope semantics + telemetry Pulse). No Postgres required.'
+    cmds:
+      - 'go test -count=1 -race ./src/go/ops/...'
+      - 'go test -count=1 -race -run "TestPulse" ./src/go/telemetry/'
+    dir: "{{.ROOT_DIR}}"
+    env:
+      TRADING_PROJECT_DIR: "{{.ROOT_DIR}}"
+
   test:telemetry:
     desc: 'Run the telemetry module suite: registry race tests + store testcontainers round-trip (requires Docker)'
     cmds:

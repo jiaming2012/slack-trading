@@ -46,3 +46,6 @@ src/clients/python/models/
 node_modules/
 *.prof
 credentials.json
+
+# frontend toolchain binaries (fetched by task toolchain:frontend)
+bin/

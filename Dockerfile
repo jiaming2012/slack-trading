@@ -18,6 +18,13 @@ COPY . .
 # Install pandas_ta_classic (not in base image yet)
 RUN /opt/conda/envs/grodt/bin/pip install pandas_ta_classic==0.4.47 --no-deps
 
+# Frontend toolchain (live-ops-dashboard): regenerate templ views and build
+# the dashboard CSS before compiling — both pinned, no Node runtime.
+RUN go run github.com/a-h/templ/cmd/templ@v0.3.1020 generate -path src/go/ops/views
+RUN curl -sfLo /usr/local/bin/tailwindcss https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.2/tailwindcss-linux-x64 \
+    && chmod +x /usr/local/bin/tailwindcss \
+    && tailwindcss -i src/go/ops/styles/app.css -o src/go/ops/assets/css/app.css --minify
+
 # Build the Go app
 RUN go build -o main ./cmd/main.go
 

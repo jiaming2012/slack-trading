@@ -1,0 +1,137 @@
+/* Grodt Live Ops stylesheet input.
+ * Built by the Tailwind standalone CLI (task build:css) — no Node.
+ * Design tokens come from the Grodt Live Ops handoff (design_handoff_live_ops).
+ */
+@import "tailwindcss";
+@source "../views";
+
+@plugin "./daisyui.js" {
+  themes: false;
+}
+
+@plugin "./daisyui-theme.js" {
+  name: "grodt";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  /* Handoff tokens: page #0B0E15, panels #111623, inner tracks #0D121C */
+  --color-base-100: #0b0e15;
+  --color-base-200: #111623;
+  --color-base-300: #0d121c;
+  --color-base-content: #e8ecf4;
+
+  --color-primary: oklch(0.75 0.11 245);
+  --color-primary-content: #0b0e15;
+  --color-secondary: oklch(0.72 0.13 200);
+  --color-secondary-content: #0b0e15;
+  --color-accent: oklch(0.72 0.13 200);
+  --color-accent-content: #0b0e15;
+  --color-neutral: #1d2536;
+  --color-neutral-content: #b9c2d4;
+
+  --color-info: oklch(0.75 0.11 245);
+  --color-info-content: #0b0e15;
+  --color-success: oklch(0.82 0.17 155);
+  --color-success-content: #0b0e15;
+  --color-warning: oklch(0.83 0.14 80);
+  --color-warning-content: #0b0e15;
+  --color-error: oklch(0.7 0.19 25);
+  --color-error-content: #0b0e15;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.625rem;
+}
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Handoff border/divider/text tokens as named colors */
+  --color-edge: #1d2536;
+  --color-edge-soft: #1c2434;
+  --color-edge-chip: #1a2233;
+  --color-divider: #161d2b;
+  --color-heading: #b9c2d4;
+  --color-muted: #8b96ac;
+  --color-dim: #5c6880;
+}
+
+/* Self-hosted IBM Plex (task 1.4: no CDN at runtime) */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-sans-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-sans-latin-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-sans-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-sans-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/ops/assets/fonts/ibm-plex-mono-latin-600.woff2") format("woff2");
+}
+
+/* Status dot animations (handoff: healthy pulse 2.4s, down blink 1s).
+ * Gated on prefers-reduced-motion per spec. */
+@media (prefers-reduced-motion: no-preference) {
+  .dot-ok {
+    animation: dot-pulse 2.4s ease-out infinite;
+  }
+  .dot-down {
+    animation: dot-blink 1s step-start infinite;
+  }
+}
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.82 0.17 155 / 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 9px oklch(0.82 0.17 155 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.82 0.17 155 / 0);
+  }
+}
+@keyframes dot-blink {
+  50% {
+    opacity: 0.25;
+  }
+}

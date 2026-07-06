@@ -1,10 +1,10 @@
 ## 1. Toolchain
 
-- [ ] 1.1 Pin templ version; add `task gen:templ` and commit initial generated output for a hello-world `.templ` under `src/go/ops/views/`
-- [ ] 1.2 Add `task test:templ-diff` staleness guard (regenerate + `git diff --exit-code`, model-diff pattern)
-- [ ] 1.3 Add standalone Tailwind CLI + daisyUI; encode the handoff design tokens as the daisyUI theme; `task build:css`
-- [ ] 1.4 Vendor pinned `htmx.min.js`, htmx `sse.js` extension, `alpine.min.js`, `lightweight-charts.standalone.production.js`, IBM Plex Sans/Mono fonts under `src/go/ops/assets/`; serve everything via `go:embed`
-- [ ] 1.5 Add `task dev:ops` (templ watch + tailwind watch + `task app:dev`) and wire `gen:templ` + `build:css` into the Dockerfile before `go build`
+- [x] 1.1 Pin templ version; add `task gen:templ` and commit initial generated output for a hello-world `.templ` under `src/go/ops/views/`
+- [x] 1.2 Add `task test:templ-diff` staleness guard (regenerate + `git diff --exit-code`, model-diff pattern)
+- [x] 1.3 Add standalone Tailwind CLI + daisyUI; encode the handoff design tokens as the daisyUI theme; `task build:css`
+- [x] 1.4 Vendor pinned `htmx.min.js`, htmx `sse.js` extension, `alpine.min.js`, `lightweight-charts.standalone.production.js`, IBM Plex Sans/Mono fonts under `src/go/ops/assets/`; serve everything via `go:embed`
+- [x] 1.5 Add `task dev:ops` (templ watch + tailwind watch + `task app:dev`) and wire `gen:templ` + `build:css` into the Dockerfile before `go build`
 
 ## 2. Reader seam
 
