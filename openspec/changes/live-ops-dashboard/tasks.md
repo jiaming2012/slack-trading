@@ -1,0 +1,36 @@
+## 1. Toolchain
+
+- [ ] 1.1 Pin templ version; add `task gen:templ` and commit initial generated output for a hello-world `.templ` under `src/go/ops/views/`
+- [ ] 1.2 Add `task test:templ-diff` staleness guard (regenerate + `git diff --exit-code`, model-diff pattern)
+- [ ] 1.3 Add standalone Tailwind CLI + daisyUI; encode the handoff design tokens as the daisyUI theme; `task build:css`
+- [ ] 1.4 Vendor pinned `htmx.min.js`, `alpine.min.js`, `lightweight-charts.standalone.production.js`, IBM Plex Sans/Mono fonts under `src/go/ops/assets/`; serve everything via `go:embed`
+- [ ] 1.5 Add `task dev:ops` (templ watch + tailwind watch + `task app:dev`) and wire `gen:templ` + `build:css` into the Dockerfile before `go build`
+
+## 2. Reader seam
+
+- [ ] 2.1 Define `TelemetryReader` interface + panel-shaped DTOs (fleet snapshot, order series, signal counts, candle stats, recent order events, infra status) in `src/go/ops/`
+- [ ] 2.2 Implement `fixtureReader` with deterministic data mirroring the design prototype's mocks (including per-window scaling)
+- [ ] 2.3 Wire reader selection in `cmd/main.go` (fixture until the telemetry store lands); mount `opsapi.SetupHandler(router.PathPrefix("/ops").Subrouter(), reader)`
+
+## 3. Views and handlers
+
+- [ ] 3.1 Page shell: top bar, window selector (Alpine state scope: `selSymbols`, `selStrategies`, `sort`, `window`), infra strip, layout grids per handoff
+- [ ] 3.2 KPI row fragment (`/ops/fragments/kpis`) with strategy-health rollup coloring (worst-state rule)
+- [ ] 3.3 Fleet table fragment (`/ops/fragments/fleet`): health thresholds (60s/300s), status dots (CSS pulse/blink, reduced-motion respected), symbol chips, reject pills, row-click filter toggle, three sorts
+- [ ] 3.4 Filter chip block: symbol union + strategy intersection semantics server-side; clear control; `hx-push-url` state-in-URL
+- [ ] 3.5 Orders placed-vs-filled fragment: Lightweight Charts mount with JSON data island, handoff-token dark theme, and swap-aware mount hook (setData on data-only change, recreate on new fragment)
+- [ ] 3.6 Signals-by-type fragment: horizontal bar rows, per-type colors, window-scoped counts
+- [ ] 3.7 Candles-processed fragment: table with server-rendered SVG sparklines
+- [ ] 3.8 Recent-order-events fragment: event badges (placed/filled/rejected tints), side coloring
+- [ ] 3.9 Polling: fleet + KPIs on `every 5s` with scope params via `hx-include`; verify no other panel polls
+
+## 4. Tests and verification
+
+- [ ] 4.1 Handler tests over the fixture reader: full page, each fragment with scope params, deep-link state reproduction (`task test:ops`, no Postgres required)
+- [ ] 4.2 Unit tests for filter semantics (union/intersect), health classification boundaries (59/60/299/300s), and window scaling
+- [ ] 4.3 Toolchain verification: clean build without templ/Node, network-isolated asset check, Docker image serves `/ops`
+- [ ] 4.4 Visual pass against the design handoff standalone build (side-by-side screenshot comparison); fix drift
+
+## 5. Blocked follow-up (do not start in this change)
+
+- [ ] 5.1 `postgresReader` against the real telemetry tables — **blocked on the ADR-0005 telemetry-store change**; when it lands, implement, swap wiring default, and re-run 4.1–4.4 against live data
