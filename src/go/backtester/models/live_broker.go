@@ -6,8 +6,6 @@ import (
 	"time"
 
 	log "github.com/sirupsen/logrus"
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 
 	"github.com/jiaming2012/slack-trading/src/go/telemetry"
 )
@@ -46,9 +44,7 @@ func (p *Playground) liveTick(duration time.Duration, isPreview bool) (*TickDelt
 			if telemetry.CandlesProcessed != nil {
 				telemetry.CandlesProcessed.Add(context.Background(), 1,
 					telemetry.PlaygroundAttrs(p.Meta.LegacyEnv, string(p.Meta.Role), telemetry.ClientIDOrEmpty(p.GetClientId())),
-					metric.WithAttributes(
-						attribute.String("symbol", candle.Symbol.GetTicker()),
-					))
+					telemetry.Attrs{"symbol": candle.Symbol.GetTicker()})
 			}
 
 			continue

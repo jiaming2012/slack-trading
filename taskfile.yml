@@ -200,6 +200,14 @@ tasks:
         echo "lint:package-names PASSED — no stale references to eventservices, eventconsumers, eventproducers, eventpubsub, or backtester-api found."
     dir: "{{.ROOT_DIR}}"
 
+  test:telemetry:
+    desc: 'Run the telemetry module suite: registry race tests + store testcontainers round-trip (requires Docker)'
+    cmds:
+      - 'go test -count=1 -race ./src/go/telemetry/...'
+    dir: "{{.ROOT_DIR}}"
+    env:
+      TRADING_PROJECT_DIR: "{{.ROOT_DIR}}"
+
   test:trading-stack:
     desc: 'Run the tradingstack package testcontainers round-trip suite (requires Docker)'
     cmds:

@@ -93,7 +93,7 @@ func TestHeartbeatGoroutineStopsOnCancel(t *testing.T) {
 
 	done := make(chan struct{})
 	go func() {
-		StartHeartbeat(ctx, provider, time.Now())
+		StartHeartbeat(ctx, NewRegistry(), provider, time.Now())
 		close(done)
 	}()
 

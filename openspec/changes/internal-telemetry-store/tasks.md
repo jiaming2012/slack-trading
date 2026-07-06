@@ -1,11 +1,11 @@
 ## 1. Module core (registry + store)
 
-- [ ] 1.1 Create `telemetry` schema migration (`metric_points`, `heartbeats`, indexes) applied at startup by the module (own pgx pool, plain SQL, no GORM/trading imports)
-- [ ] 1.2 Implement registry: typed counter/gauge instruments, label-keyed atomic accumulation, max-series guard metric
-- [ ] 1.3 Implement flusher: 10s delta flush to `metric_points`, heartbeat upserts, bounded retention + loud logging on failure, race-tested
-- [ ] 1.4 Implement read-side query functions (fleet heartbeat snapshot, windowed totals by label, bucketed series, recent gauges) shaped to the live-ops panel needs
-- [ ] 1.5 Implement daily prune (30 days, batched) recording its own outcome metric
-- [ ] 1.6 Testcontainers suite for schema, flush, upsert, windowed queries, prune; `task test:telemetry` target
+- [x] 1.1 Create `telemetry` schema migration (`metric_points`, `heartbeats`, indexes) applied at startup by the module (own pgx pool, plain SQL, no GORM/trading imports)
+- [x] 1.2 Implement registry: typed counter/gauge instruments, label-keyed atomic accumulation, max-series guard metric
+- [x] 1.3 Implement flusher: 10s delta flush to `metric_points`, heartbeat upserts, bounded retention + loud logging on failure, race-tested
+- [x] 1.4 Implement read-side query functions (fleet heartbeat snapshot, windowed totals by label, bucketed series, recent gauges) shaped to the live-ops panel needs
+- [x] 1.5 Implement daily prune (30 days, batched) recording its own outcome metric
+- [x] 1.6 Testcontainers suite for schema, flush, upsert, windowed queries, prune; `task test:telemetry` target
 
 ## 2. Ingest + Python reporter
 
@@ -15,9 +15,9 @@
 
 ## 3. Go call-site migration
 
-- [ ] 3.1 Re-back the existing `telemetry.*` instruments with the registry; migrate all Go call sites (orders, signals, candles, heartbeat stats) — grep-verified zero OTel instrument references
-- [ ] 3.2 Replace OTel SDK setup in `cmd/main.go` with `telemetry.Init(dsn)` + flusher/evaluator/prune goroutine startup
-- [ ] 3.3 Add logrus error-counter hook
+- [x] 3.1 Re-back the existing `telemetry.*` instruments with the registry; migrate all Go call sites (orders, signals, candles, heartbeat stats) — grep-verified zero OTel instrument references
+- [x] 3.2 Replace OTel SDK setup in `cmd/main.go` with `telemetry.Init(dsn)` + flusher/evaluator/prune goroutine startup
+- [x] 3.3 Add logrus error-counter hook
 
 ## 4. Alerting
 

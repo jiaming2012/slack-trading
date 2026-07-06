@@ -8,7 +8,6 @@ import (
 	"github.com/google/uuid"
 	log "github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/protobuf/types/known/emptypb"
 
@@ -167,13 +166,13 @@ func (s *Server) RecordSignal(ctx context.Context, req *pb.RecordSignalRequest) 
 
 	if telemetry.SignalsGenerated != nil {
 		telemetry.SignalsGenerated.Add(ctx, 1,
-			metric.WithAttributes(
-				attribute.String("signal_type", req.SignalType),
-				attribute.String("decision", req.Decision),
-				attribute.String("symbol", req.Symbol),
-				attribute.String("playground_id", req.PlaygroundId),
-				attribute.String("client_id", clientID),
-			))
+			telemetry.Attrs{
+				"signal_type":   req.SignalType,
+				"decision":      req.Decision,
+				"symbol":        req.Symbol,
+				"playground_id": req.PlaygroundId,
+				"client_id":     clientID,
+			})
 	}
 
 	log.WithFields(log.Fields{
@@ -1127,10 +1126,10 @@ func (s *Server) WriteSignal(ctx context.Context, req *pb.WriteSignalRequest) (*
 
 	if telemetry.SignalsGenerated != nil {
 		telemetry.SignalsGenerated.Add(ctx, 1,
-			metric.WithAttributes(
-				attribute.String("signal_type", req.Name),
-				attribute.String("symbol", req.Symbol),
-			))
+			telemetry.Attrs{
+				"signal_type": req.Name,
+				"symbol":      req.Symbol,
+			})
 	}
 
 	log.Infof("WriteSignal: stored signal %s (name=%s, symbol=%s)", signal.ID, req.Name, req.Symbol)

@@ -17,7 +17,6 @@ import (
 
 	"github.com/gorilla/mux"
 	log "github.com/sirupsen/logrus"
-	"github.com/uptrace/opentelemetry-go-extra/otellogrus"
 	"gopkg.in/yaml.v3"
 	"gorm.io/gorm"
 
@@ -182,26 +181,6 @@ func main() {
 	})
 	log.SetOutput(os.Stdout)
 
-	// Initialize OpenTelemetry SDK (OTEL-01, OTEL-02)
-	otelShutdown, otelErr := utils.SetupOTelSDK(ctx, "grodt", "1.0.0")
-	if otelErr != nil {
-		log.Warnf("Failed to initialize OTel SDK: %v (continuing without telemetry)", otelErr)
-	} else {
-		defer func() {
-			shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
-			defer shutdownCancel()
-			if err := otelShutdown(shutdownCtx); err != nil {
-				log.Errorf("OTel shutdown error: %v", err)
-			}
-		}()
-		log.Info("OTel SDK initialized successfully")
-
-		if err := telemetry.Init(); err != nil {
-			log.Fatalf("Failed to initialize telemetry metrics: %v", err)
-		}
-		log.Info("Telemetry metrics initialized successfully")
-	}
-
 	log.Infof("Log level set to %v", log.GetLevel())
 	log.Info("Main: starting...")
 
@@ -291,28 +270,23 @@ func main() {
 		log.Fatalf("$POSTGRES_DB not set: %v", err)
 	}
 
-	// Set up telemetry hooks
-	// otellogrus adds log entries as span events (visible in Tempo traces)
-	log.AddHook(otellogrus.NewHook(otellogrus.WithLevels(
-		log.PanicLevel,
-		log.FatalLevel,
-		log.ErrorLevel,
-		log.WarnLevel,
-		log.InfoLevel,
-	)))
-
-	// OTel Log SDK bridge exports logs via OTLP to Loki (standalone, no span required)
-	log.AddHook(utils.NewOTelLogrusHook(
-		log.PanicLevel,
-		log.FatalLevel,
-		log.ErrorLevel,
-		log.WarnLevel,
-		log.InfoLevel,
-	))
-
 	// Setup postgres
 	if db, err = dbutils.InitPostgres(postgresHost, postgresPort, postgresUser, postgresPassword, postgresDb); err != nil {
 		log.Fatalf("failed to init db: %v", err)
+	}
+
+	// Internal telemetry (ADR-0005): registry + Postgres telemetry schema in
+	// the same database, dedicated pool. Init failure degrades telemetry to
+	// no-ops (instruments stay nil) — it never blocks trading.
+	telemetryDSN := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable", postgresHost, postgresPort, postgresUser, postgresPassword, postgresDb)
+	telemetryModule, telemetryErr := telemetry.Init(ctx, telemetryDSN)
+	if telemetryErr != nil {
+		log.Errorf("Failed to initialize telemetry (continuing without): %v", telemetryErr)
+	} else {
+		telemetryModule.Start(ctx)
+		defer telemetryModule.Close()
+		log.AddHook(telemetry.ErrorCountHook{})
+		log.Info("Telemetry initialized: registry + telemetry schema store")
 	}
 
 	// Load options config
@@ -502,7 +476,11 @@ func main() {
 	workers.NewTradierApiWorker(&wg, tradierMarketTimesalesURL, tradierNonTradesBearerToken, polygonClient, liveOrdersUpdateQueue, calendarURL, db, dbService).Start(ctx)
 
 	// Start heartbeat goroutine (per D-04: every 30 seconds)
-	go telemetry.StartHeartbeat(ctx, dbService.GetHeartbeatStats, time.Now())
+	var telemetryReg *telemetry.Registry
+	if telemetryModule != nil {
+		telemetryReg = telemetryModule.Reg
+	}
+	go telemetry.StartHeartbeat(ctx, telemetryReg, dbService.GetHeartbeatStats, time.Now())
 
 	// Start HTTP server
 	srv := &http.Server{
