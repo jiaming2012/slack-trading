@@ -9,7 +9,7 @@
 
 ## 2. Ingest + Python reporter
 
-- [ ] 2.1 `POST /telemetry/v1/metrics` handler (batch JSON, per-point validation and rejection reporting) mounted on the REST mux; feeds the registry
+- [x] 2.1 `POST /telemetry/v1/metrics` handler (batch JSON, per-point validation and rejection reporting) mounted on the REST mux; feeds the registry
 - [ ] 2.2 Python `engine/telemetry_reporter.py`: buffered fire-and-forget HTTP reporter (drop-oldest on overflow, one log per outage window); unit tests with a fake server
 - [ ] 2.3 Migrate Python heartbeat/datasource-heartbeat/signal reporting to the reporter; delete `engine/otel.py`
 
@@ -21,9 +21,9 @@
 
 ## 4. Alerting
 
-- [ ] 4.1 Rule table (strategy staleness, datasource staleness, error rate) with thresholds; evaluator goroutine (30s) querying the store
-- [ ] 4.2 Slack delivery via existing webhook env; de-dup state machine (breach once, hourly re-notify, recovery notice); unit tests with fake clock
-- [ ] 4.3 End-to-end proof: kill a fixture strategy's heartbeats under `task test:smoke` conditions and observe the staleness alert path (fake Slack sink)
+- [x] 4.1 Rule table (strategy staleness, datasource staleness, error rate) with thresholds; evaluator goroutine (30s) querying the store
+- [x] 4.2 Slack delivery via existing webhook env; de-dup state machine (breach once, hourly re-notify, recovery notice); unit tests with fake clock
+- [x] 4.3 End-to-end proof: kill a fixture strategy's heartbeats under `task test:smoke` conditions and observe the staleness alert path (fake Slack sink)
 
 ## 5. OTel removal + cutover
 

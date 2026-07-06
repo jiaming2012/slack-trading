@@ -286,7 +286,9 @@ func main() {
 		telemetryModule.Start(ctx)
 		defer telemetryModule.Close()
 		log.AddHook(telemetry.ErrorCountHook{})
-		log.Info("Telemetry initialized: registry + telemetry schema store")
+		evaluator := telemetry.NewEvaluator(telemetryModule.Store, telemetry.NewSlackWebhookNotifier(slackWebhookURL), telemetry.AlertConfig{})
+		go evaluator.Run(ctx)
+		log.Info("Telemetry initialized: registry + telemetry schema store + alert evaluator")
 	}
 
 	// Load options config
@@ -352,6 +354,11 @@ func main() {
 		log.Warnf("kill switch is ENGAGED on startup (source=%s, reason=%q) — order submission is halted until released", st.Source, st.Reason)
 	} else {
 		log.Infof("kill switch initialized (disengaged); state file: %s", killSwitchStatePath)
+	}
+
+	// Telemetry ingest for out-of-process producers (Python clients).
+	if telemetryModule != nil {
+		router.HandleFunc("/telemetry/v1/metrics", telemetryModule.IngestHandler())
 	}
 
 	liveOrdersUpdateQueue := models.NewFIFOQueue[*backtester_models.TradierOrderUpdateEvent]("liveOrdersUpdateQueue", 999)
