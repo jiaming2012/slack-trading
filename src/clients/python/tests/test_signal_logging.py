@@ -3,7 +3,7 @@ Tests for signal decision logging in BaseStrategy.
 
 Covers:
 - SignalDecision dataclass fields and construction
-- BaseStrategy.record_decision() auto-fills trace_id, playground_id, symbol
+- BaseStrategy.record_decision() auto-fills playground_id, symbol
 - BaseStrategy._log_decision() verbose vs non-verbose mode
 - BaseStrategy._flush_decisions() logs all and clears list
 - "skip" and "place" decisions produce correct structured logs
@@ -125,33 +125,9 @@ class TestRecordDecision:
         strategy.record_decision(decision)
         assert strategy._decisions[0].symbol == "AAPL"
 
-    @patch("strategies.base_strategy.trace")
-    def test_record_decision_auto_fills_trace_id_from_otel(self, mock_trace, strategy):
-        mock_span = MagicMock()
-        mock_ctx = MagicMock()
-        mock_ctx.trace_id = 0x0123456789ABCDEF0123456789ABCDEF
-        mock_span.get_span_context.return_value = mock_ctx
-        mock_trace.get_current_span.return_value = mock_span
-
-        decision = SignalDecision(
-            signal_type="covered_call",
-            direction="long",
-            decision="place",
-            reason="signal triggered",
-            symbol="AAPL",
-            playground_id="pg-123",
-        )
-        strategy.record_decision(decision)
-        assert strategy._decisions[0].trace_id == "0123456789abcdef0123456789abcdef"
-
-    @patch("strategies.base_strategy.trace")
-    def test_record_decision_empty_trace_id_when_no_span(self, mock_trace, strategy):
-        mock_span = MagicMock()
-        mock_ctx = MagicMock()
-        mock_ctx.trace_id = 0  # no active trace
-        mock_span.get_span_context.return_value = mock_ctx
-        mock_trace.get_current_span.return_value = mock_span
-
+    def test_record_decision_leaves_trace_id_untouched(self, strategy):
+        # Tracing was removed with the OTel pipeline (ADR-0005): record_decision
+        # no longer auto-fills trace_id — it stays whatever the caller set.
         decision = SignalDecision(
             signal_type="covered_call",
             direction="long",

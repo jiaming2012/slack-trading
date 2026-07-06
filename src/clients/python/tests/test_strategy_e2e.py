@@ -8,7 +8,6 @@ subclass through a manual tick loop.
 
 Run:
     PYTHONPATH=src/clients/python RUN_E2E_PRODUCTION=1 \
-    OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.8.164:4318 \
     /Users/jamal/miniconda3/envs/grodt/bin/python -m pytest \
     src/clients/python/tests/test_strategy_e2e.py -v -s
 
@@ -26,7 +25,7 @@ import pytest
 import requests
 from loguru import logger
 
-from engine.otel import setup_otel
+from engine.telemetry_reporter import TelemetryReporter, derive_telemetry_base_url
 from engine.heartbeat import StrategyHeartbeat
 from engine.types import SignalDecision, OrderSide
 from strategies.base_strategy import BaseStrategy
@@ -184,9 +183,9 @@ class TestStrategyE2E:
         strategy = SimpleBuyStrategy(proxy, "AAPL", max_ticks=3)
         strategy._rpc_client = client  # Enable RecordSignal RPC
 
-        # --- Init OTel + heartbeat ---
-        otel_shutdown = setup_otel(service_name="grodt-strategy-e2e")
-        heartbeat = StrategyHeartbeat("SimpleBuyStrategy")
+        # --- Init telemetry reporter + heartbeat ---
+        reporter = TelemetryReporter(derive_telemetry_base_url(TWIRP_HOST))
+        heartbeat = StrategyHeartbeat("SimpleBuyStrategy", client_id=client_id, reporter=reporter)
         heartbeat.start()
         heartbeat.set_state("active")
 
@@ -199,8 +198,7 @@ class TestStrategyE2E:
         finally:
             heartbeat.set_state("idle")
             heartbeat.stop()
-            if otel_shutdown:
-                otel_shutdown()
+            reporter.stop()
 
         # --- Verify strategy state ---
         assert strategy.tick_count == 3

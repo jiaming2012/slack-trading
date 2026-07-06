@@ -1,21 +1,22 @@
 """Datasource heartbeat daemon thread.
 
-Emits a metric gauge and structured log every 30 seconds to indicate
-a datasource script is alive. Follows the same pattern as StrategyHeartbeat
-but with datasource-specific fields.
+Emits a heartbeat point to the internal telemetry store and a structured
+log every 30 seconds to indicate a datasource script is alive. Follows the
+same pattern as StrategyHeartbeat but with datasource-specific fields.
 """
 import threading
 import time
 from datetime import datetime, timezone
 
 from loguru import logger
-from opentelemetry import metrics
+
+from engine.telemetry_reporter import get_default_reporter
 
 HEARTBEAT_INTERVAL_SECONDS = 30
 
 
 class DatasourceHeartbeat:
-    """Background daemon thread that emits heartbeat gauge + structured log.
+    """Background daemon thread that emits heartbeat point + structured log.
 
     Usage:
         hb = DatasourceHeartbeat("polygon-options", symbol="AAPL")
@@ -26,7 +27,7 @@ class DatasourceHeartbeat:
         hb.stop()
     """
 
-    def __init__(self, datasource_name: str, symbol: str = ""):
+    def __init__(self, datasource_name: str, symbol: str = "", reporter=None):
         self.datasource_name = datasource_name
         self.symbol = symbol
         self.check_count = 0
@@ -34,12 +35,7 @@ class DatasourceHeartbeat:
         self._stop_event = threading.Event()
         self._start_time = time.time()
         self._thread = None
-
-        meter = metrics.get_meter("grodt-datasource")
-        self._heartbeat_gauge = meter.create_gauge(
-            "grodt.datasource.heartbeat",
-            description="Datasource heartbeat (1=alive)",
-        )
+        self._reporter = reporter
 
     def start(self):
         """Start the heartbeat daemon thread."""
@@ -61,23 +57,22 @@ class DatasourceHeartbeat:
         self.check_count += 1
         self.last_check_time = datetime.now(timezone.utc).isoformat()
 
+    def _get_reporter(self):
+        if self._reporter is None:
+            self._reporter = get_default_reporter()
+        return self._reporter
+
     def _run(self):
         """Main heartbeat loop -- runs in daemon thread."""
         while not self._stop_event.wait(timeout=HEARTBEAT_INTERVAL_SECONDS):
             self._emit_heartbeat()
 
     def _emit_heartbeat(self):
-        """Emit gauge metric and structured log."""
+        """Emit heartbeat telemetry point and structured log."""
         uptime_seconds = round(time.time() - self._start_time, 1)
 
-        # Set gauge metric
-        self._heartbeat_gauge.set(
-            1,
-            attributes={
-                "datasource_name": self.datasource_name,
-                "symbol": self.symbol,
-            },
-        )
+        # Report to the internal telemetry store (fire-and-forget).
+        self._get_reporter().datasource_heartbeat(self.datasource_name)
 
         # Emit structured log
         logger.info(

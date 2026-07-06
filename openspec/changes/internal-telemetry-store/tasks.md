@@ -10,8 +10,8 @@
 ## 2. Ingest + Python reporter
 
 - [x] 2.1 `POST /telemetry/v1/metrics` handler (batch JSON, per-point validation and rejection reporting) mounted on the REST mux; feeds the registry
-- [ ] 2.2 Python `engine/telemetry_reporter.py`: buffered fire-and-forget HTTP reporter (drop-oldest on overflow, one log per outage window); unit tests with a fake server
-- [ ] 2.3 Migrate Python heartbeat/datasource-heartbeat/signal reporting to the reporter; delete `engine/otel.py`
+- [x] 2.2 Python `engine/telemetry_reporter.py`: buffered fire-and-forget HTTP reporter (drop-oldest on overflow, one log per outage window); unit tests with a fake server
+- [x] 2.3 Migrate Python heartbeat/datasource-heartbeat/signal reporting to the reporter; delete `engine/otel.py`
 
 ## 3. Go call-site migration
 
