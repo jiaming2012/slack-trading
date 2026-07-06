@@ -42,5 +42,5 @@ ADR-0005 retires the OTel→Grafana pipeline in favor of an in-process Telemetry
 
 ## Open Questions
 
-- Strategy identity: the handoff keys the fleet by strategy `{id, name, type, client}` — the closest existing concept is (client_id, strategy_name) from the heartbeat metric labels. Confirm that pairing is the fleet row key when the telemetry-store schema is drafted.
+- ~~Strategy identity~~ RESOLVED by `internal-telemetry-store` (see its design §Resolved): fleet rows key on `(client_id, strategy)` from the `telemetry.heartbeats` table (`source` ∈ go-server / python-client / datasource:<name>). Note: `playground_id`/`state`/`symbol` are NOT in the heartbeat contract — if a fleet-table column needs them, extend the ingest heartbeat labels in this change.
 - Whether `/ops` should also surface kill-switch state (read-only banner) in v1 — trivially available from `haltController`, but the handoff doesn't show it. Default: no (scope discipline); flag for the operator at sign-off.

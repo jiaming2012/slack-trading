@@ -88,12 +88,19 @@ if [ ! -f "$TRADING_PROJECT_DIR/.env" ]; then
     exit 1
 fi
 
+# setsid ships with util-linux (Linux); macOS lacks it. Fall back to perl's
+# POSIX::setsid, which is preinstalled on macOS and preserves the semantics
+# the teardown relies on: the child becomes leader of a NEW process group,
+# so kill -- -PGID reaches the server and nothing else.
+if ! command -v setsid >/dev/null 2>&1; then
+    setsid() { perl -e 'use POSIX (); POSIX::setsid() or die "setsid: $!"; exec @ARGV or die "exec: $!";' -- "$@"; }
+fi
+
 # --- Boot the Go server (dev mode) in its own session/process group ----------
 echo "[smoke] booting Go server from ${CMD_DIR} (GO_ENV=development), log: ${SERVER_LOG}" >&2
 GO_ENV=development \
 TRADING_PROJECT_DIR="$TRADING_PROJECT_DIR" \
 OPTIONS_CONFIG_PATH="$OPTIONS_CONFIG_PATH" \
-OTEL_SDK_DISABLED=true \
     setsid sh -c "cd '$CMD_DIR' && exec go run ./main.go" >"$SERVER_LOG" 2>&1 &
 SERVER_PGID="$!"   # setsid makes this pid the leader of a new process group
 echo "[smoke] server process group: ${SERVER_PGID}" >&2
@@ -129,7 +136,6 @@ echo "[smoke] Twirp ready on ${HOST_ONLY}:${PORT_ONLY} after ${i}s" >&2
 # --- Run the pytest smoke module; capture its exit code ----------------------
 # Do not let a nonzero pytest exit trip `set -e` before we record it.
 set +e
-OTEL_SDK_DISABLED=true \
 E2E_SMOKE_HARNESS=1 \
 E2E_SMOKE_TWIRP_HOST="$TWIRP_HOST" \
     "$PYTHON" -m pytest "$SCRIPT_DIR/tests/test_e2e_smoke.py" -v -s

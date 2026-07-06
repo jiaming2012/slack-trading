@@ -11,13 +11,10 @@ import (
 	"github.com/EventStore/EventStore-Client-Go/v4/esdb"
 	"github.com/google/uuid"
 	log "github.com/sirupsen/logrus"
-	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/trace"
 
 	"github.com/jiaming2012/slack-trading/src/go/models"
 	pubsub "github.com/jiaming2012/slack-trading/src/go/pubsub"
 	"github.com/jiaming2012/slack-trading/src/go/marketdata"
-	"github.com/jiaming2012/slack-trading/src/go/utils"
 )
 
 type EsdbProducer struct {
@@ -31,15 +28,11 @@ type EsdbProducer struct {
 	saga                   map[models.EventName]pubsub.SagaFlow
 }
 
-func (cli *EsdbProducer) insertEvent(ctx context.Context, eventName models.EventName, streamName string, meta []byte, data []byte) error {
+func (cli *EsdbProducer) insertEvent(ctx context.Context, eventName models.EventName, streamName string, data []byte) error {
 	eventData := esdb.EventData{
 		ContentType: esdb.ContentTypeJson,
 		EventType:   string(eventName),
 		Data:        data,
-	}
-
-	if meta != nil {
-		eventData.Metadata = meta
 	}
 
 	if cli.db == nil {
@@ -77,7 +70,7 @@ func (cli *EsdbProducer) insertData(ctx context.Context, event models.SavedEvent
 
 	log.Debugf("%s saving to stream %s ...", eventName, streamName)
 
-	if err := cli.insertEvent(ctx, eventName, string(streamName), nil, bytes); err != nil {
+	if err := cli.insertEvent(ctx, eventName, string(streamName), bytes); err != nil {
 		return fmt.Errorf("EsdbProducer: failed to insert event: %w", err)
 	}
 
@@ -85,30 +78,6 @@ func (cli *EsdbProducer) insertData(ctx context.Context, event models.SavedEvent
 }
 
 func (cli *EsdbProducer) insert(ctx context.Context, event models.SavedEvent) error {
-	// todo: unify metadata with the structs metadata field
-	// set the metadata
-	var metaBytes []byte
-
-	span := trace.SpanFromContext(ctx)
-
-	if span.SpanContext().IsValid() {
-		serializedSpanCtx, err := utils.SerializeTraceContext(span.SpanContext())
-		if err != nil {
-			return fmt.Errorf("failed to serialize trace context: %w", err)
-		}
-
-		meta := models.EsdbMetadata{
-			SpanContext: serializedSpanCtx,
-		}
-
-		bytes, err := json.Marshal(meta)
-		if err != nil {
-			return fmt.Errorf("failed to marshal metadata: %w", err)
-		}
-
-		metaBytes = bytes
-	}
-
 	// set the event streamID
 	eventID := models.EventStreamID(uuid.New())
 	metaData := event.GetMetaData()
@@ -130,7 +99,7 @@ func (cli *EsdbProducer) insert(ctx context.Context, event models.SavedEvent) er
 
 	log.Debugf("%s saving to stream %s ...", eventName, streamName)
 
-	if err := cli.insertEvent(ctx, eventName, string(streamName), metaBytes, bytes); err != nil {
+	if err := cli.insertEvent(ctx, eventName, string(streamName), bytes); err != nil {
 		return fmt.Errorf("EsdbProducer: failed to insert event: %w", err)
 	}
 
@@ -138,10 +107,6 @@ func (cli *EsdbProducer) insert(ctx context.Context, event models.SavedEvent) er
 }
 
 func (cli *EsdbProducer) ProcessSaveCreateSignalRequestEvent(ctx context.Context, request *models.CreateSignalRequestEventV1DTO) (bool, error) {
-	tracer := otel.Tracer("ProcessSaveCreateSignalRequestEvent")
-	ctx, span := tracer.Start(ctx, "ProcessSaveCreateSignalRequestEvent")
-	defer span.End()
-
 	logger := log.WithContext(ctx)
 
 	logger.WithFields(log.Fields{
@@ -160,8 +125,6 @@ func (cli *EsdbProducer) ProcessSaveCreateSignalRequestEvent(ctx context.Context
 			return false, fmt.Errorf("failed to save signal: %w", err)
 		}
 
-		span.AddEvent("Signal saved")
-
 		now := time.Now().UTC()
 
 		tracker, err := request.ConvertToTracker(now)
@@ -172,8 +135,6 @@ func (cli *EsdbProducer) ProcessSaveCreateSignalRequestEvent(ctx context.Context
 		if err := cli.insert(ctx, tracker); err != nil {
 			return false, fmt.Errorf("failed to save tracker: %w", err)
 		}
-
-		span.AddEvent("Tracker saved")
 	} else {
 		return true, fmt.Errorf("ProcessSaveCreateSignalRequestEvent: invalid signal: %v", err)
 	}

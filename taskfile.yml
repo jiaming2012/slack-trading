@@ -114,7 +114,7 @@ tasks:
         OUT="$(mktemp)"
         trap 'rm -f "$OUT"' EXIT
 
-        OTEL_SDK_DISABLED=true {{.PYTHON}} -m tests.model_diff_scenario --twirp-host "$HOST" --output "$OUT"
+        {{.PYTHON}} -m tests.model_diff_scenario --twirp-host "$HOST" --output "$OUT"
 
         if ! diff -u "$REFERENCE" "$OUT"; then
           echo "" >&2
@@ -162,7 +162,7 @@ tasks:
   test:python:
     desc: 'Run the Python client unit suite headlessly (no server required). Excludes the e2e strategy test; the e2e smoke and demo-covered-call integration modules self-skip when their live-server harness is absent. Propagates pytest''s exit code (0 = green).'
     cmds:
-      - OTEL_SDK_DISABLED=true {{.PYTHON}} -m pytest tests/ --ignore=tests/test_strategy_e2e.py -q
+      - '{{.PYTHON}} -m pytest tests/ --ignore=tests/test_strategy_e2e.py -q'
     dir: src/clients/python
 
   test:demo-covered-call:
@@ -850,9 +850,6 @@ tasks:
     cmds:
       - 'PYTHONPATH=. {{.PYTHON}} demos/demo_mean_reversion_v2.py --symbol {{.SYMBOL}} --start {{.START}} --end {{.END}} --balance {{.BALANCE}} {{if .PDF_PATH}}--pdf-path {{.PDF_PATH}}{{end}} {{if eq .SAVE_TO_DB "true"}}--save-to-db{{end}} {{.EXTRA}}'
     dir: "{{.ROOT_DIR}}/src/clients/python"
-    env:
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://192.168.8.164:4318"
-      OTEL_SERVICE_NAME: "grodt-strategy"
     vars:
       SYMBOL: '{{.symbol | default (.SYMBOL | default "COIN")}}'
       START: '{{.start | default (.START | default "2025-01-01")}}'
@@ -868,8 +865,6 @@ tasks:
       - 'PYTHONPATH=. {{.PYTHON}} demos/demo_mean_reversion_v2.py --symbol {{.SYMBOL}} --live --client-id {{.CLIENT_ID}} {{.EXTRA}}'
     dir: "{{.ROOT_DIR}}/src/clients/python"
     env:
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://192.168.8.164:4318"
-      OTEL_SERVICE_NAME: "grodt-strategy"
       TWIRP_HOST: "http://159.89.226.131:5051"
     vars:
       SYMBOL: '{{.symbol | default (.SYMBOL | default "COIN")}}'

@@ -44,8 +44,7 @@ func Gate(ctx context.Context, results []Result, a Alerter) map[string]Decision 
 	return decisions
 }
 
-// LogAlerter is the default Alerter. It raises breaches through logrus, which is
-// already bridged to OpenTelemetry via otellogrus per the project setup.
+// LogAlerter is the default Alerter. It raises breaches through logrus.
 type LogAlerter struct{}
 
 // RaiseFidelityAlert logs a fidelity-breach warning carrying the strategy id and

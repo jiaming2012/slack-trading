@@ -45,5 +45,9 @@ ADR-0005 (accepted, unimplemented) replaces the OTel pipeline with an in-process
 
 ## Open Questions
 
-- Does the Windows box's Metabase want read access to the `telemetry` schema for ad-hoc charts before the dashboard lands? (Costs nothing — it is just SQL — but the operator should confirm it as a supported consumer or it stays unofficial.)
-- Heartbeat identity: confirm `(client_id, strategy_name)` as the strategy key and `source` values (`go-server`, `python-client`, `datasource:polygon`) — must match what the live-ops fleet table keys on (open question there too; resolve once, here).
+- Does the Windows box's Metabase want read access to the `telemetry` schema for ad-hoc charts before the dashboard lands? Operator answered at sign-off (2026-07-06): stays unofficial — it can query the schema, but it is not a supported consumer.
+
+## Resolved during implementation
+
+- **Heartbeat identity** (was open here and in live-ops-dashboard): the heartbeats table key is `(source, client_id, strategy)` with `source` ∈ {`go-server`, `python-client`, `datasource:<name>`}; strategies are identified by `(client_id, strategy)` (e.g. `py-cc-01` · `OptionsStrategyBasic`). Operator confirmed at sign-off. The live-ops fleet table keys on the same pair.
+- Heartbeat labels carried by the old Prometheus metric (`playground_id`, `state`, `symbol`) are not part of the heartbeats-table contract; they remain visible in structured logs only. If the dashboard needs them, extend the ingest heartbeat labels in that change.

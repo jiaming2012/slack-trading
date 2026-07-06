@@ -112,7 +112,6 @@ echo "[demo-cc] booting Go server from ${CMD_DIR} (GO_ENV=development), log: ${S
 GO_ENV=development \
 TRADING_PROJECT_DIR="$TRADING_PROJECT_DIR" \
 OPTIONS_CONFIG_PATH="$OPTIONS_CONFIG_PATH" \
-OTEL_SDK_DISABLED=true \
     setsid sh -c "cd '$CMD_DIR' && exec go run ./main.go" >"$SERVER_LOG" 2>&1 &
 SERVER_PGID="$!"   # setsid makes this pid the leader of a new process group
 echo "[demo-cc] server process group: ${SERVER_PGID}" >&2
@@ -151,7 +150,6 @@ echo "[demo-cc] Twirp ready on ${HOST_ONLY}:${PORT_ONLY} after ${i}s" >&2
 # Do not let a nonzero pytest exit trip `set -e` before we record it.
 echo "[demo-cc] running tests/test_demo_covered_call.py (expect ~10-15 min) ..." >&2
 set +e
-OTEL_SDK_DISABLED=true \
 DEMO_COVERED_CALL_HARNESS=1 \
     "$PYTHON" -m pytest "$SCRIPT_DIR/tests/test_demo_covered_call.py" -v
 TEST_RC=$?

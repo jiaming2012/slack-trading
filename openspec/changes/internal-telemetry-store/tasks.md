@@ -27,7 +27,8 @@
 
 ## 5. OTel removal + cutover
 
-- [ ] 5.1 Delete tracing: span sites, `models/trace_context.go` propagation, Twirp header plumbing, `utils/otel*.go`, OTel logrus bridge, and their tests (Python: `test_otel.py`, `test_trace_propagation.py`, `test_client_trace_id.py`, `test_trading_engine_otel.py`)
-- [ ] 5.2 Drop OTel deps from `go.mod`, `grodt.yml`, `requirements.txt`; full gate sweep (`go build ./...`, `task test`, `task test:python`, `task test:smoke`)
+- [x] 5.1 Delete tracing: span sites, `models/trace_context.go` propagation, Twirp header plumbing, `utils/otel*.go`, OTel logrus bridge, and their tests (Python: `test_otel.py`, `test_trace_propagation.py`, `test_client_trace_id.py`, `test_trading_engine_otel.py`)
+- [x] 5.2 Drop OTel deps from `go.mod`, `grodt.yml`, `requirements.txt`; full gate sweep (`go build ./...`, `task test`, `task test:python`, `task test:smoke`)
 - [ ] 5.3 Operator-run: decommission otel-lgtm container on the Windows box; archive `observability/` (per ADR-0005); confirm Slack alerts arriving from the droplet
-- [ ] 5.4 Unblock and notify: flip `live-ops-dashboard` task 5.1 (`postgresReader`) from blocked to ready; resolve the shared heartbeat-identity open question in both designs
+- [x] 5.4 Unblock and notify: flip `live-ops-dashboard` task 5.1 (`postgresReader`) from blocked to ready; resolve the shared heartbeat-identity open question in both designs
+- [ ] 5.5 Re-pin run_strategy loop-lifecycle behaviors (heartbeat start/stop, signal-callback wiring) in a non-OTel test — that coverage rode along in the deleted test_trading_engine_otel.py

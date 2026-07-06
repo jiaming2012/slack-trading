@@ -31,6 +31,6 @@
 - [ ] 4.3 Toolchain verification: clean build without templ/Node, network-isolated asset check, Docker image serves `/ops`
 - [ ] 4.4 Visual pass against the design handoff standalone build (side-by-side screenshot comparison); fix drift
 
-## 5. Blocked follow-up (do not start in this change)
+## 5. Follow-up (unblocked 2026-07-06 — internal-telemetry-store landed)
 
-- [ ] 5.1 `postgresReader` against the real telemetry tables — **blocked on the ADR-0005 telemetry-store change**; when it lands, implement, swap wiring default, and re-run 4.1–4.4 against live data
+- [ ] 5.1 `postgresReader` against the real telemetry tables — READY: bind to the `src/go/telemetry` read functions (`FleetHeartbeats`, `WindowedTotals`, `SeriesBuckets`, `LatestGauges`); implement, swap wiring default, and re-run 4.1–4.4 against live data
