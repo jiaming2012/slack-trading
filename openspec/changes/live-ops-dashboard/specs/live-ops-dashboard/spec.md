@@ -36,8 +36,8 @@ A segmented control SHALL offer windows `15m`, `1h`, `4h`, `today` (default `1h`
 - **WHEN** the window changes from `1h` to `15m`
 - **THEN** signal and rejection counts re-query for the 15-minute bucket and their panel labels read `· 15m`, while orders filled still reads `· today`
 
-### Requirement: Fragment endpoints and refresh
-Panels SHALL update via htmx fragment endpoints under `/ops/fragments/*` that accept `symbols`, `strategies`, `window`, and `sort` query parameters and return rendered HTML fragments. The fleet table and KPI row SHALL poll every 5 seconds; other panels SHALL refresh on interaction. UI state SHALL be reflected in the URL so a reloaded or shared URL reproduces the same view.
+### Requirement: Fragment endpoints and push-driven refresh
+Panels SHALL update via htmx fragment endpoints under `/ops/fragments/*` that accept `symbols`, `strategies`, `window`, and `sort` query parameters and return rendered HTML fragments. Panel refresh SHALL be push-driven: the page holds one SSE connection to `/ops/events` and each panel re-fetches its fragment when an event for its topic arrives. A slow keep-alive poll (60 seconds) SHALL bound staleness when the SSE connection is down. UI state SHALL be reflected in the URL so a reloaded or shared URL reproduces the same view.
 
 #### Scenario: Fragment request with scope
 - **WHEN** `GET /ops/fragments/fleet?symbols=AAPL&window=4h&sort=activity` is requested
@@ -50,6 +50,25 @@ Panels SHALL update via htmx fragment endpoints under `/ops/fragments/*` that ac
 #### Scenario: Deep link reproduces state
 - **WHEN** an operator reloads `/ops?symbols=AAPL&strategies=py-cc-01&window=4h`
 - **THEN** the page renders with those filters and window already applied
+
+### Requirement: Pulse — flush-then-push event seam
+A `telemetry.Pulse` module SHALL expose exactly one subscription surface (`Subscribe` returning a channel of topic events: fleet, orders, signals, candles) and SHALL guarantee that an event is delivered only after the flush that persisted its triggering data has committed. Interesting registry writes (order placed/filled/rejected, ingest heartbeats, signals, candles) SHALL trigger an immediate coalesced flush followed by the push; recording call sites SHALL NOT change. Slow subscribers SHALL have events dropped rather than ever blocking recording or flushing. The SSE endpoint SHALL be a thin adapter over `Subscribe`.
+
+#### Scenario: Fill visible on arrival
+- **WHEN** an order fill is recorded
+- **THEN** within the coalescing window a flush commits and a single `orders` (and `fleet`) event is delivered, and a fragment fetched in response returns data that includes the fill
+
+#### Scenario: Burst coalesces
+- **WHEN** ten fills are recorded within one debounce window
+- **THEN** exactly one immediate flush occurs and at most one event per affected topic is delivered
+
+#### Scenario: Testable through the seam
+- **WHEN** the Pulse unit tests run
+- **THEN** they drive registry writes and assert coalescing, ordering (flush before delivery), and drop-don't-block behavior entirely through `Subscribe` with fake flusher and clock — no HTTP server and no database
+
+#### Scenario: Slow subscriber cannot stall trading
+- **WHEN** a subscriber stops draining its channel while orders keep recording
+- **THEN** recording and flushing proceed unblocked and that subscriber misses events instead of applying back-pressure
 
 ### Requirement: Telemetry reader seam
 All dashboard data access SHALL go through a `TelemetryReader` interface shaped by the panels (fleet snapshot, order series, signal counts, candle stats, recent order events, infra status). A deterministic fixture implementation SHALL exist for development and view tests; the Postgres implementation SHALL be the only component that knows the telemetry store schema.

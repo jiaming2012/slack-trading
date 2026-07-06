@@ -23,7 +23,7 @@ The stylesheet SHALL be built with the standalone Tailwind CLI (daisyUI plugin) 
 - **THEN** every step succeeds
 
 ### Requirement: Vendored, embedded static assets
-htmx, Alpine.js, and TradingView Lightweight Charts SHALL be vendored at pinned versions inside the repository and served by the Go server via `go:embed`, along with the built CSS and self-hosted fonts. Dashboard pages SHALL NOT reference any third-party CDN at runtime.
+htmx (core plus its SSE extension), Alpine.js, and TradingView Lightweight Charts SHALL be vendored at pinned versions inside the repository and served by the Go server via `go:embed`, along with the built CSS and self-hosted fonts. Dashboard pages SHALL NOT reference any third-party CDN at runtime.
 
 #### Scenario: Self-contained binary serves all assets
 - **WHEN** the server binary runs in a network-isolated environment and `/ops` is loaded

@@ -3,7 +3,7 @@
 - [ ] 1.1 Pin templ version; add `task gen:templ` and commit initial generated output for a hello-world `.templ` under `src/go/ops/views/`
 - [ ] 1.2 Add `task test:templ-diff` staleness guard (regenerate + `git diff --exit-code`, model-diff pattern)
 - [ ] 1.3 Add standalone Tailwind CLI + daisyUI; encode the handoff design tokens as the daisyUI theme; `task build:css`
-- [ ] 1.4 Vendor pinned `htmx.min.js`, `alpine.min.js`, `lightweight-charts.standalone.production.js`, IBM Plex Sans/Mono fonts under `src/go/ops/assets/`; serve everything via `go:embed`
+- [ ] 1.4 Vendor pinned `htmx.min.js`, htmx `sse.js` extension, `alpine.min.js`, `lightweight-charts.standalone.production.js`, IBM Plex Sans/Mono fonts under `src/go/ops/assets/`; serve everything via `go:embed`
 - [ ] 1.5 Add `task dev:ops` (templ watch + tailwind watch + `task app:dev`) and wire `gen:templ` + `build:css` into the Dockerfile before `go build`
 
 ## 2. Reader seam
@@ -11,6 +11,7 @@
 - [ ] 2.1 Define `TelemetryReader` interface + panel-shaped DTOs (fleet snapshot, order series, signal counts, candle stats, recent order events, infra status) in `src/go/ops/`
 - [ ] 2.2 Implement `fixtureReader` with deterministic data mirroring the design prototype's mocks (including per-window scaling)
 - [ ] 2.3 Wire reader selection in `cmd/main.go` (fixture until the telemetry store lands); mount `opsapi.SetupHandler(router.PathPrefix("/ops").Subrouter(), reader)`
+- [ ] 2.4 `telemetry.Pulse` deep module: `Subscribe(ctx) <-chan PulseEvent` with the flush-before-delivery invariant; registry write-hook classification (orders/heartbeats/signals/candles), debounced immediate flush single-flighted with the periodic flusher, fan-out with drop-don't-block; unit tests through `Subscribe` only (fake flusher + fake clock: coalescing, ordering, slow-subscriber)
 
 ## 3. Views and handlers
 
@@ -22,7 +23,8 @@
 - [ ] 3.6 Signals-by-type fragment: horizontal bar rows, per-type colors, window-scoped counts
 - [ ] 3.7 Candles-processed fragment: table with server-rendered SVG sparklines
 - [ ] 3.8 Recent-order-events fragment: event badges (placed/filled/rejected tints), side coloring
-- [ ] 3.9 Polling: fleet + KPIs on `every 5s` with scope params via `hx-include`; verify no other panel polls
+- [ ] 3.9 SSE endpoint `GET /ops/events`: thin adapter over `Pulse.Subscribe` (named events per topic, heartbeat comments, client-disconnect cleanup); page wiring via htmx SSE extension — each panel re-fetches its fragment on its topic event with scope params via `hx-include`
+- [ ] 3.10 Degradation path: 60s keep-alive poll on the fleet table + "refreshed Ns ago" indicator; verify SSE reconnect after a server restart resumes updates without a manual reload
 
 ## 4. Tests and verification
 
