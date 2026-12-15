@@ -540,3 +540,5 @@ If deploying to heroku, there are some gochas:
 ``` bash
 heroku ps:scale worker=1
 ```
+# TLA+ conformance (available, not adopted)
+If we add TLA+ specs to this repo, `~/projects/tla-go-conformance` is available as a ready-made pattern. It is a small Go program coupled to a small TLA+ spec so that `go test` fails whenever the two disagree, in either direction (spec ⇒ impl and impl ⇒ spec). See its README for the layout (`spec/`, `po/` explorer, dispatch module). Nothing here depends on it yet.
