@@ -433,3 +433,6 @@ Key vars (loaded from `.env` via godotenv):
 | v2.0 | Metabase Analytics — dashboards, backtest persistence, spread grouping | 2026-03-30 |
 | v1.1 | Dashboard Enhancements — filtering, per-strategy panels | 2026-03-30 |
 | v1.0 | Live Simulation Observability — OTel, Grafana, production deploy | 2026-03-28 |
+
+# TLA+ conformance (available, not adopted)
+If we add TLA+ specs to this repo, `~/projects/tla-go-conformance` is available as a ready-made pattern. It is a small Go program coupled to a small TLA+ spec so that `go test` fails whenever the two disagree, in either direction (spec ⇒ impl and impl ⇒ spec). See its README for the layout (`spec/`, `po/` explorer, dispatch module). Nothing here depends on it yet.
